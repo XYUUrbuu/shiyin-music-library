@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾音 · 私人音乐库</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="zzz/zzz.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🎵</text></svg>">
+</head>
+<body>
+
+<!-- ================= 顶栏 ================= -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" id="brandHome" role="button" tabindex="0" title="返回拾音音乐库首页">
+      <div class="brand-mark"><span class="vinyl"></span><span class="note">♪</span></div>
+      <div class="brand-text">
+        <strong>拾音</strong>
+        <span id="brandSub">私人音乐库</span>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="搜索歌名 / 歌手 / 专辑 / 风格…" autocomplete="off" spellcheck="false">
+      <button id="searchClear" class="icon-btn hidden" title="清空">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <kbd class="search-kbd">/</kbd>
+      <div id="suggest" class="suggest hidden"></div>
+    </div>
+
+    <div class="topbar-right">
+      <div id="syncHint" class="sync-hint"></div>
+      <div class="stat-pills" id="statPills"></div>
+      <button id="btnZzz" class="zzz-nav-btn" title="绝区零 3.4 配队终端 · 配队/排行/强度榜/信号搜索">
+        <span class="zzz-nav-ico">ZZZ</span>
+        <span class="zzz-nav-label">绝区零</span>
+      </button>
+      <button id="btnTheme" class="icon-btn" title="主界面皮肤" aria-haspopup="menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 005-5c0-4.2-4-7.8-9-7.8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/></svg>
+      </button>
+      <button id="btnSettings" class="icon-btn" title="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 008 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </button>
+      <button id="toggleQueue" class="icon-btn" title="播放队列">
+        <svg viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 13v7M20.5 16.5v-7"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 主界面皮肤面板 ================= -->
+<div class="theme-pop hidden" id="themePop" aria-label="主界面皮肤">
+  <div class="theme-pop-head"><b>主界面皮肤</b><span id="themePopCount">4 款</span></div>
+  <div class="theme-list" id="themeList"></div>
+  <div class="theme-glass hidden" id="themeGlass">
+    <div class="tg-row"><span>玻璃浓度</span><b id="themeGlassVal">62%</b></div>
+    <input type="range" id="themeGlassRange" min="20" max="95" value="62" title="拖动调整透光度" aria-label="玻璃浓度">
+    <div class="tg-tip">往左更通透，往右文字更清晰</div>
+    <div class="tg-wall" id="themeWallHint">正在读取桌面壁纸…</div>
+  </div>
+  <div class="theme-foot">选择会自动记住，换桌面壁纸也会跟着更新</div>
+</div>
+
+<!-- ================= 设置面板(仅桌面版) ================= -->
+<div class="settings-panel hidden" id="settingsPanel">
+  <div class="sp-head">
+    <h3>设置</h3>
+    <button class="icon-btn" id="settingsClose" title="关闭">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sp-body">
+    <div class="sp-row">
+      <label>音乐目录</label>
+      <div class="sp-path" id="musicRootPath">—</div>
+      <div class="sp-btns">
+        <button class="btn btn-ghost btn-sm" id="btnChooseRoot">更换目录</button>
+        <button class="btn btn-ghost btn-sm" id="btnOpenRoot">打开文件夹</button>
+      </div>
+    </div>
+    <div class="sp-row">
+      <label>应用信息</label>
+      <div class="sp-info" id="appInfo">—</div>
+    </div>
+    <div class="sp-note">更换目录后需要重新扫描音乐库, 期间请勿关闭窗口。</div>
+    <div class="sp-progress hidden" id="scanProgress">
+      <div class="sp-bar"><i id="scanBar"></i></div>
+      <div class="sp-ptext" id="scanText">准备中…</div>
+    </div>
+    <div class="sp-btns sp-btns-right">
+      <button class="btn btn-primary btn-sm hidden" id="btnRescan">重新扫描音乐库</button>
+    </div>
+  </div>
+</div>
+
+<main class="page">
+
+  <!-- ================= Hero ================= -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="eyebrow"><span class="dot"></span><span id="todayLabel">今日</span> · 为你精选</div>
+        <h1 id="heroTitle">你的私人音乐电台</h1>
+        <p id="heroDesc">根据音频能量、节拍与曲风自动编排 —— 从深夜的轻歌到上头的舞曲，一条连贯的情绪曲线。</p>
+        <div class="hero-actions">
+          <button id="heroPlay" class="btn btn-primary btn-lg">
+            <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+            播放今日推荐
+          </button>
+          <button id="heroShuffle" class="btn btn-ghost btn-lg">
+            <svg viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+            随机逛逛
+          </button>
+        </div>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+
+      <div class="hero-cards" id="heroCards"></div>
+    </div>
+  </section>
+
+  <!-- ================= 精选歌单 ================= -->
+  <section class="section" id="sectionPlaylists">
+    <div class="section-head">
+      <h2><span class="sec-ico">◈</span>精选歌单</h2>
+      <p class="sec-sub">依据真实音频特征自动生成，随库内歌曲实时变化</p>
+      <div class="rail-nav">
+        <button class="icon-btn rail-prev" data-rail="railPlaylists" title="左移"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="icon-btn rail-next" data-rail="railPlaylists" title="右移"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="rail" id="railPlaylists"></div>
+  </section>
+
+  <!-- ================= 我的歌库 ================= -->
+  <section class="section" id="sectionMine">
+    <div class="section-head">
+      <h2><span class="sec-ico">★</span>我的歌库</h2>
+      <p class="sec-sub">自己攒的歌,想怎么放就怎么放</p>
+      <div class="mine-head-right">
+        <span class="listen-stat" id="listenStat" data-open-stats title="累计听歌时长 · 点击查看每天听了多久">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+          <span class="ls-label">累计听了</span>
+          <b>0 分钟</b>
+        </span>
+        <button class="btn btn-primary btn-sm" id="btnNewLib">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          新建歌库
+        </button>
+      </div>
+    </div>
+    <div class="rail rail-mine" id="railMine"></div>
+  </section>
+
+  <!-- ================= 热门歌手 ================= -->
+  <section class="section" id="sectionArtists">
+    <div class="section-head">
+      <h2><span class="sec-ico">◉</span>热门歌手</h2>
+      <p class="sec-sub">点击歌手查看其全部歌曲</p>
+      <div class="rail-nav">
+        <button class="icon-btn rail-prev" data-rail="railArtists" title="左移"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="icon-btn rail-next" data-rail="railArtists" title="右移"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="rail rail-artists" id="railArtists"></div>
+  </section>
+
+  <!-- ================= 歌曲库 ================= -->
+  <section class="section" id="sectionLibrary">
+    <div class="section-head">
+      <h2><span class="sec-ico">≡</span><span id="libTitle">全部歌曲</span></h2>
+      <div class="lib-tools">
+        <div class="chip-group" id="filterMood"></div>
+        <div class="chip-group" id="filterTag"></div>
+        <div class="select-wrap">
+          <select id="sortBy" title="排序方式">
+            <option value="default">有封面 · 最新添加</option>
+            <option value="title">按歌名</option>
+            <option value="artist">按歌手</option>
+            <option value="duration">按时长</option>
+            <option value="bpm">按 BPM</option>
+            <option value="energy">按能量</option>
+            <option value="random">随机</option>
+          </select>
+        </div>
+        <div class="view-toggle">
+          <button class="vt-btn active" data-view="list" title="列表视图"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
+          <button class="vt-btn" data-view="grid" title="封面视图"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="active-filters" id="activeFilters"></div>
+
+    <div class="song-list" id="songList"></div>
+    <div class="grid-view hidden" id="gridView"></div>
+
+    <div class="empty hidden" id="emptyState">
+      <div class="empty-ico" id="emptyIco">🔍</div>
+      <h3 id="emptyTitle">没有找到匹配的歌曲</h3>
+      <p id="emptyDesc">换个关键词试试，或清除筛选条件</p>
+      <button class="btn btn-ghost" id="emptyReset">清除全部筛选</button>
+    </div>
+
+    <div class="load-more-wrap" id="loadMoreWrap">
+      <button class="btn btn-ghost" id="loadMore">加载更多</button>
+      <span id="loadMoreInfo"></span>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div id="footStats"></div>
+    <p>所有歌曲均来自本地 <code>D:\歌曲</code> 目录 · 网页只读取文件，不会删除或修改任何原始音乐</p>
+  </footer>
+</main>
+
+<!-- ================= 听歌统计(独立界面) ================= -->
+<section class="stats-page hidden" id="statsPage" aria-label="听歌统计">
+  <div class="stats-wrap">
+
+    <div class="stats-hero">
+      <div class="sh-bg"></div>
+      <button class="stats-back" id="statsBack" title="返回音乐库 (Esc)">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        返回音乐库
+      </button>
+      <div class="sh-text">
+        <div class="eyebrow"><span class="dot"></span>你的听歌日记</div>
+        <h1>每一天，都值得被听见</h1>
+        <p id="statsHeroSub">按天记录你真实听过的每一秒。暂停、拖动、切到后台都不算数。</p>
+      </div>
+      <div class="sh-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="sh-ring" id="statsRing">
+        <div class="shr-inner">
+          <b id="ringToday">0m</b>
+          <span>今日已听</span>
+          <i id="ringGoal">目标 1 小时</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- 概览数字 -->
+    <div class="stat-kpis" id="statKpis"></div>
+
+    <!-- 每天听了多久 -->
+    <div class="s-panel chart-panel">
+      <div class="s-panel-head">
+        <div>
+          <h2><span class="sec-ico">▥</span>每天听了多久</h2>
+          <p id="chartSub">—</p>
+        </div>
+        <div class="seg" id="statRange">
+          <button data-range="7" class="active">近 7 天</button>
+          <button data-range="30">近 30 天</button>
+          <button data-range="90">近 90 天</button>
+          <button data-range="all">全部</button>
+        </div>
+      </div>
+      <div class="chart-area">
+        <div class="chart-y" id="chartY"></div>
+        <div class="chart-main">
+          <div class="chart-lines"><i></i><i></i><i></i></div>
+          <div class="chart-bars" id="chartBars"></div>
+        </div>
+      </div>
+      <div class="chart-info" id="chartInfo"><span class="ci-dot"></span>把鼠标移到柱子上，看看那一天的详情</div>
+    </div>
+
+    <!-- 日历热力图 + 小结 -->
+    <div class="stat-two">
+      <div class="s-panel heat-panel">
+        <div class="s-panel-head">
+          <div>
+            <h2><span class="sec-ico">▦</span>听歌日历</h2>
+            <p>最近 26 周 · 颜色越深，那天听得越久</p>
+          </div>
+        </div>
+        <div class="heat-wrap">
+          <div class="heat-dow"><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span><span>日</span></div>
+          <div class="heat-right">
+            <div class="heat-months" id="heatMonths"></div>
+            <div class="heat-grid" id="heatGrid"></div>
+          </div>
+        </div>
+        <div class="heat-legend"><span>少</span><i class="hl l0"></i><i class="hl l1"></i><i class="hl l2"></i><i class="hl l3"></i><i class="hl l4"></i><span>多</span><em>空格 = 那天没听</em></div>
+      </div>
+
+      <div class="s-panel insight-panel">
+        <div class="s-panel-head">
+          <div>
+            <h2><span class="sec-ico">✦</span>这些数字挺有意思</h2>
+            <p>只根据有记录的日子计算</p>
+          </div>
+        </div>
+        <div class="insights" id="statInsights"></div>
+      </div>
+    </div>
+
+    <!-- 歌曲播放次数排行榜(独立数据源: songPlays, 与 listened 互不引用) -->
+    <div class="s-panel rank-panel" id="rankPanel">
+      <div class="s-panel-head">
+        <div>
+          <h2><span class="sec-ico">♛</span>歌曲播放次数排行榜</h2>
+          <p id="rankSub">—</p>
+        </div>
+        <div class="seg" id="rankRange">
+          <button data-range="10" class="active">前 10 名</button>
+          <button data-range="20">前 20 名</button>
+          <button data-range="all">全部</button>
+        </div>
+      </div>
+      <div class="rank-podium" id="rankPodium"></div>
+      <div class="rank-list" id="rankList"></div>
+    </div>
+
+    <!-- 每日明细 -->
+    <div class="s-panel days-panel">
+      <div class="s-panel-head">
+        <div>
+          <h2><span class="sec-ico">≡</span>每日明细</h2>
+          <p id="daysSub">—</p>
+        </div>
+        <button class="text-btn hidden" id="statDaysMore">展开全部</button>
+      </div>
+      <div class="day-list" id="statDayList"></div>
+    </div>
+
+    <div class="stats-note">
+      时长统计口径：只有真正播放中的时间才计入（暂停、拖动进度、切到后台都会暂停计时），倍速按真实耗时计算。<br>
+      排行榜口径：每首歌真正开始播放记一次，暂停后继续不重复计；数据单独存在 <code>songPlays</code> 字段，与时长统计互不依赖。<br>
+      数据保存在本机 <code>data\userdata.json</code>，不会上传，也不会改动你的任何歌曲文件。
+    </div>
+  </div>
+</section>
+
+<!-- ================= 集合详情(歌单 / 歌库 / 歌手 / 搜索结果) ================= -->
+<section class="detail-page hidden" id="detailPage" aria-label="集合详情">
+  <div class="detail-wrap">
+
+    <div class="detail-hero">
+      <div class="dh-bg"></div>
+      <button class="detail-back" id="detailBack" title="返回音乐库 (Esc)">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        返回音乐库
+      </button>
+      <div class="dh-mosaic" id="detailMosaic"></div>
+      <div class="dh-text">
+        <div class="eyebrow"><span class="dot"></span><span id="detailKind">歌单</span></div>
+        <h1 id="detailTitle">—</h1>
+        <p id="detailDesc">—</p>
+        <div class="dh-meta" id="detailMeta"></div>
+        <div class="dh-actions">
+          <button class="btn btn-primary btn-lg" id="detailPlayAll">
+            <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+            播放全部
+          </button>
+          <button class="btn btn-ghost btn-lg" id="detailShuffle">
+            <svg viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+            随机播放
+          </button>
+          <button class="btn btn-ghost btn-lg hidden" id="detailCover">设置封面</button>
+          <button class="btn btn-ghost btn-lg hidden" id="detailRename">重命名</button>
+          <button class="btn btn-ghost btn-lg hidden" id="detailDelete">删除歌库</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-list-head">
+      <h2><span class="sec-ico">≡</span><span id="detailListTitle">歌曲列表</span></h2>
+      <div class="dlh-right">
+        <span class="dlh-count" id="detailListInfo"></span>
+        <div class="select-wrap">
+          <select id="detailSort" title="排序方式">
+            <option value="default">默认排序</option>
+            <option value="title">按歌名</option>
+            <option value="artist">按歌手</option>
+            <option value="duration">按时长</option>
+            <option value="random">随机</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="song-list detail-songs" id="detailSongList"></div>
+    <div class="detail-empty hidden" id="detailEmpty">
+      <div class="de-ico">♪</div>
+      <h3 id="detailEmptyTitle">这里还没有歌曲</h3>
+      <p id="detailEmptyDesc">换个关键词，或回音乐库看看</p>
+      <button class="btn btn-ghost" id="detailEmptyBack">返回音乐库</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 正在播放 · 唱片机 + 歌词 ================= -->
+<section class="now-page hidden" id="nowPage" aria-label="正在播放">
+  <div class="now-halo"></div>
+  <div class="now-blur" id="nowBlur"></div>
+
+  <header class="now-top">
+    <button class="now-back" id="nowBack" title="返回音乐库 (Esc)">
+      <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>返回音乐库</span>
+    </button>
+    <div class="now-tag"><i></i>正在播放 · 唱片机</div>
+    <div class="now-tools">
+      <button class="now-tool" id="nowSkinBtn" title="切换唱片机皮肤">
+        <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 005-5c0-4.2-4-7.8-9-7.8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/></svg>
+        <span>皮肤</span>
+      </button>
+      <button class="now-x" id="nowClose" title="关闭 (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </header>
+
+  <!-- 唱片机皮肤选择面板 -->
+  <div class="skin-pop hidden" id="skinPop">
+    <div class="skin-pop-head"><b>唱片机皮肤</b><span id="skinPopCount">5 款</span></div>
+    <div class="skin-list" id="skinList"></div>
+    <div class="skin-foot">选择会自动记住，下次打开还是这一款</div>
+  </div>
+
+  <div class="now-stage">
+    <div class="now-left">
+      <div class="turntable" id="turntable" title="点击唱片播放 / 暂停">
+        <div class="tt-light"></div>
+        <!-- 方形封套: 和唱片用同一张封面, 唱片从右边露出来 -->
+        <div class="tt-sleeve" id="ttSleeve"><div class="ts-ph">♪</div></div>
+        <div class="tt-plate">
+          <div class="vinyl" id="vinyl">
+            <img class="vinyl-art" id="vinylArt" alt="">
+            <div class="vinyl-rings"></div>
+            <div class="vinyl-label" id="vinylLabel"><div class="vl-ph">♪</div></div>
+            <div class="vinyl-hole"></div>
+          </div>
+          <div class="vinyl-sheen"></div>
+        </div>
+        <div class="tonearm" id="tonearm">
+          <div class="arm-pivot"><i></i></div>
+          <div class="arm-rod"><div class="arm-head"></div></div>
+        </div>
+        <div class="tt-led" title="唱片旋转中"></div>
+      </div>
+      <p class="tt-caption" id="ttCaption">♪ 让音乐转起来</p>
+    </div>
+
+    <div class="now-right">
+      <div class="nr-head">
+        <div class="nr-kicker">NOW PLAYING</div>
+        <h1 id="nowTitle">未在播放</h1>
+        <p id="nowArtist">从列表里挑一首开始吧</p>
+      </div>
+
+      <div class="lyrics-wrap" id="lyricsWrap">
+        <div class="lyrics-scroll" id="lyricsScroll"></div>
+        <div class="lyrics-empty hidden" id="lyricsEmpty">
+          <div class="le-ico">♫</div>
+          <h3 id="leTitle">这首歌还没有歌词</h3>
+          <p id="leDesc">把同名 .lrc 放在歌曲旁边，就会在这里逐句同步显示</p>
+          <div class="le-info" id="leInfo"></div>
+        </div>
+      </div>
+
+      <div class="now-controls">
+        <div class="nc-progress">
+          <span id="nowTime">00:00</span>
+          <div class="nc-wave" id="nowTrack" title="点击或拖动跳转进度" aria-label="播放进度">
+            <div class="nc-wave-layer" id="nowWaveBars"></div>
+            <div class="nc-wave-layer played" id="nowWavePlayed"></div>
+            <span class="nc-wave-head" id="nowFill"></span>
+          </div>
+          <span id="nowDur">00:00</span>
+        </div>
+        <div class="nc-btns">
+          <button class="nc-btn" id="nowPrev" title="上一首"><svg viewBox="0 0 24 24"><path d="M7 6h2.4v12H7zM19 6v12l-9-6z"/></svg></button>
+          <button class="nc-play" id="nowPlay" title="播放 / 暂停 (空格)">
+            <svg viewBox="0 0 24 24" id="nowPlayIcon"><path d="M8 5.5v13l11-6.5z"/></svg>
+            <svg viewBox="0 0 24 24" id="nowPauseIcon" class="hidden"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg>
+          </button>
+          <button class="nc-btn" id="nowNext" title="下一首"><svg viewBox="0 0 24 24"><path d="M14.6 6H17v12h-2.4zM5 6l9 6-9 6z"/></svg></button>
+          <button class="nc-rate" id="nowRate" title="播放速度">1.0×</button>
+        </div>
+        <div class="nc-vol-row">
+          <button class="nc-btn nc-vol-mute" id="nowMute" title="静音 / 取消静音"><svg viewBox="0 0 24 24" id="nowVolIcon"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg></button>
+          <input type="range" id="nowVolume" min="0" max="100" value="85" title="拖动调整音量" aria-label="音量">
+          <span class="nc-vol-num" id="nowVolNum">85%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 绝区零 3.4 配队终端(独立界面) ================= -->
+<section class="zzz-page hidden" id="zzzPage" aria-label="绝区零配队终端">
+  <div class="zzz-wrap">
+
+    <!-- 顶部横幅 + 代理人全息展台 -->
+    <div class="zzz-hero">
+      <div class="zzz-hero-aura" aria-hidden="true"></div>
+      <div class="zzz-hero-top">
+        <div class="zzz-hero-top-left">
+          <button class="zzz-back" id="zzzBack" title="返回音乐库 (Esc)">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+            返回音乐库
+          </button>
+          <span class="zzz-live-pill"><i></i>HOLLOW TEAM OS · 绝区零 v3.4</span>
+        </div>
+        <span class="zzz-pool-pill"><b id="zzzHeaderCount">0</b> / 64 已入池</span>
+      </div>
+
+      <div class="zzz-hero-grid">
+        <div class="zzz-hero-copy">
+          <h1>把角色丢进来，<br><span class="zzz-grad">剩下的交给版本答案。</span></h1>
+          <p class="zzz-hero-desc">依据 3.4 环境强度与协同模型，从你的角色池中自动拆出最多 3 支高协同队伍；支持专武影画调校、替补热替换、54 套实战模板排行、代理人作战档案与模拟信号搜索。边听歌边配队，互不打扰。</p>
+          <div class="zzz-hero-actions">
+            <button type="button" class="zzz-btn zzz-btn-primary" id="zzzStartBuild">开始配队 ↘</button>
+            <button type="button" class="zzz-btn zzz-btn-ghost" id="zzzHeroDemo">
+              <span class="zzz-play-dot" aria-hidden="true"></span>
+              观看 S 级抽取演出
+            </button>
+            <button type="button" class="zzz-btn zzz-btn-ghost" id="zzzHeroShare">分享角色池</button>
+          </div>
+          <div class="zzz-hero-stats">
+            <div class="zzz-hero-stat"><small>AGENTS</small><b id="zzzStatAgents">64</b><span>可检索代理人</span></div>
+            <div class="zzz-hero-stat"><small>TEMPLATES</small><b id="zzzStatTeams">54</b><span>实战配队模板</span></div>
+            <div class="zzz-hero-stat"><small>META ENV</small><b>3.4</b><span>当前环境快照</span></div>
+            <div class="zzz-hero-stat"><small>TIERS</small><b>T0–T4</b><span>强度梯度档案</span></div>
+          </div>
+        </div>
+
+        <aside class="zzz-hero-visual" id="zzzHeroVisual" aria-label="3.4 版本亮点代理人">
+          <div class="zzz-hero-stage" id="zzzHeroStage">
+            <span class="zzz-hero-stage-grid" aria-hidden="true"></span>
+            <span class="zzz-hero-ring" aria-hidden="true"></span>
+            <span class="zzz-hero-ring inner" aria-hidden="true"></span>
+            <span class="zzz-hero-ghost" id="zzzHeroGhost" aria-hidden="true">挽昼</span>
+            <div class="zzz-hero-slides" id="zzzHeroSlides"></div>
+            <div class="zzz-hero-stage-scrim" aria-hidden="true"></div>
+            <span class="zzz-hero-stage-code"><i></i>SIGNAL / LOCKED</span>
+            <span class="zzz-hero-stage-index"><b id="zzzHeroIndex">01</b> / 05</span>
+            <div class="zzz-hero-meta" id="zzzHeroMeta"></div>
+            <div class="zzz-hero-bar">
+              <button type="button" class="zzz-hero-arrow" id="zzzHeroPrev" aria-label="上一名代理人">←</button>
+              <div class="zzz-hero-thumbs" id="zzzHeroThumbs"></div>
+              <button type="button" class="zzz-hero-arrow" id="zzzHeroNext" aria-label="下一名代理人">→</button>
+              <span class="zzz-hero-counter" id="zzzHeroCounter">01 / 05</span>
+            </div>
+          </div>
+          <div class="zzz-hero-readout">
+            <div class="zzz-readout-top">
+              <small>RECOMMENDED</small>
+              <b id="zzzHeroTeamName">—</b>
+              <span class="zzz-readout-score" id="zzzHeroTeamScore">—</span>
+            </div>
+            <div class="zzz-hero-metrics" id="zzzHeroMetrics">
+              <div class="zzz-hmetric"><span>强度</span><i><b data-hero-metric="strength"></b></i><em data-hero-value="strength">0</em></div>
+              <div class="zzz-hmetric"><span>协同</span><i><b data-hero-metric="synergy"></b></i><em data-hero-value="synergy">0</em></div>
+              <div class="zzz-hmetric"><span>容错</span><i><b data-hero-metric="comfort"></b></i><em data-hero-value="comfort">0</em></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- 粘性子导航标签栏 -->
+    <nav class="zzz-tabs-bar" id="zzzTabsBar" role="tablist" aria-label="绝区零功能导航">
+      <div class="zzz-tabs">
+        <button type="button" class="zzz-tab is-active" data-zzz-tab="builder" role="tab" aria-selected="true">
+          <span class="t-num">01</span><span>智能配队</span><em class="t-badge" id="zzzTabBadgeBuilder">0 人</em>
+        </button>
+        <button type="button" class="zzz-tab" data-zzz-tab="rank" role="tab" aria-selected="false">
+          <span class="t-num">02</span><span>版本排行</span><em class="t-badge" id="zzzTabBadgeRank">54 套</em>
+        </button>
+        <button type="button" class="zzz-tab" data-zzz-tab="tier" role="tab" aria-selected="false">
+          <span class="t-num">03</span><span>强度档案</span><em class="t-badge">T0–T4</em>
+        </button>
+        <button type="button" class="zzz-tab" data-zzz-tab="gacha" role="tab" aria-selected="false">
+          <span class="t-num">04</span><span>信号搜索</span><em class="t-badge" id="zzzTabBadgeGacha">保底 40</em>
+        </button>
+        <button type="button" class="zzz-tab" data-zzz-tab="intel" role="tab" aria-selected="false">
+          <span class="t-num">05</span><span>版本情报</span><em class="t-badge">3.4</em>
+        </button>
+      </div>
+      <div class="zzz-tabs-right">
+        <button type="button" class="zzz-btn zzz-btn-lime zzz-btn-sm" id="zzzQuickGen">⚡ 立即生成</button>
+      </div>
+    </nav>
+
+    <!-- ============ TAB 01: 智能配队 ============ -->
+    <div class="zzz-panel" id="zzzTabBuilder" data-zzz-panel="builder">
+      <div class="zzz-builder-grid">
+        <!-- 左侧指挥台 -->
+        <aside class="zzz-card zzz-deck">
+          <div class="zzz-deck-head">
+            <span class="zzz-deck-title"><i></i>角色池指挥台</span>
+            <span class="zzz-deck-status" id="zzzDeckStatus">STANDBY · 空池</span>
+          </div>
+
+          <div>
+            <div class="zzz-field-head">
+              <label for="zzzAgentInput" class="zzz-field-label">检索并添加代理人</label>
+              <div class="zzz-field-tools">
+                <span class="zzz-counter-pill" id="zzzSelectedCount">0 名</span>
+                <button type="button" class="zzz-link-btn danger" id="zzzClearSelected" hidden>清空</button>
+              </div>
+            </div>
+            <div class="zzz-search-box" id="zzzSearchBox">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+              <input id="zzzAgentInput" type="text" placeholder="输入角色名 / 拼音 / 别称…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false">
+              <kbd>↵</kbd>
+              <div id="zzzSuggestions" class="zzz-suggestions" role="listbox" hidden></div>
+            </div>
+          </div>
+
+          <div id="zzzSelectedChips" class="zzz-chips"></div>
+
+          <div>
+            <div class="zzz-field-head">
+              <span class="zzz-field-label">快速点选</span>
+              <button type="button" class="zzz-link-btn" id="zzzDiceBtn">✦ 随机 9 人</button>
+            </div>
+            <div id="zzzQuickPicks" class="zzz-quick-grid"></div>
+          </div>
+
+          <div id="zzzPoolCoverage" class="zzz-coverage"></div>
+
+          <div>
+            <div class="zzz-field-head">
+              <span class="zzz-field-label">版本预设</span>
+              <span class="zzz-mono" style="font-size:10.5px;color:var(--text-3)">一键载入</span>
+            </div>
+            <div id="zzzPresetGrid" class="zzz-preset-grid"></div>
+          </div>
+
+          <div class="zzz-seg-block">
+            <div class="zzz-field-head">
+              <span class="zzz-field-label">队伍数量</span>
+              <span class="zzz-mono" id="zzzCountHint" style="font-size:10.5px;color:var(--text-3)">式舆 2 队 / 6 席</span>
+            </div>
+            <div class="zzz-seg cols-3" id="zzzTeamCount">
+              <button type="button" data-count="1"><b>01</b><span>单队攻坚</span></button>
+              <button type="button" data-count="2" class="active"><b>02</b><span>式舆常规</span></button>
+              <button type="button" data-count="3"><b>03</b><span>危局全开</span></button>
+            </div>
+          </div>
+
+          <div class="zzz-seg-block">
+            <div class="zzz-field-head">
+              <span class="zzz-field-label">配队模式</span>
+              <span class="zzz-mono" id="zzzModeHint" style="font-size:10.5px;color:var(--text-3)">角色不重复</span>
+            </div>
+            <div class="zzz-seg cols-2" id="zzzTeamMode">
+              <button type="button" data-mode="split" class="active"><b>多队分配</b><span>同一角色仅用一次</span></button>
+              <button type="button" data-mode="variants"><b>方案对比</b><span>围绕核心对比配队</span></button>
+            </div>
+          </div>
+
+          <button type="button" id="zzzGenerateBtn" class="zzz-gen-btn">
+            <span id="zzzGenerateLabel">生成配队方案</span>
+            <span class="gen-code">ALLOCATE →</span>
+          </button>
+          <p class="zzz-deck-note">已选角色时只在池内组队；留空角色池则直接输出 3.4 版本答案。</p>
+        </aside>
+
+        <!-- 右侧舞台：养成调校 + 64 人视觉选角墙 -->
+        <div class="zzz-stage">
+          <div class="zzz-card zzz-invest-shell" id="zzzInvestShell" hidden>
+            <div class="zzz-invest-head">
+              <div>
+                <h3>养成调校 · 专武与影画</h3>
+                <p>按账号实际养成调整专武星级与影画等级，方案与排行评分实时重算</p>
+              </div>
+              <div class="zzz-invest-meta">
+                <span>专武 <b id="zzzInvestWeaponCount">0</b></span>
+                <span>·</span>
+                <span>影画总级 <b id="zzzInvestCineSum">0</b></span>
+                <button type="button" class="zzz-link-btn" id="zzzInvestToggle">收起</button>
+              </div>
+            </div>
+            <div id="zzzInvestGrid" class="zzz-invest-grid"></div>
+          </div>
+
+          <div class="zzz-card zzz-roster-shell">
+            <div class="zzz-roster-head">
+              <div>
+                <h3>视觉选角墙</h3>
+                <p>点击立绘卡加入/移出角色池；悬停卡片右下角「档案↗」查看详细攻略与音擎推荐</p>
+              </div>
+              <div class="zzz-roster-tools">
+                <label class="zzz-mini-search">
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+                  <input type="search" id="zzzRosterSearch" placeholder="池内检索…" autocomplete="off">
+                </label>
+                <button type="button" class="zzz-only-btn" id="zzzRosterOnly" aria-pressed="false">仅看已选 <b id="zzzRosterSelectedMini">0</b></button>
+                <span class="zzz-roster-meter" id="zzzRosterVisible">64 / 64 代理人</span>
+              </div>
+            </div>
+            <div id="zzzRosterFilters" class="zzz-filter-groups"></div>
+            <div id="zzzRosterGrid" class="zzz-roster-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 配队方案结果区 -->
+      <section class="zzz-results-sec" id="zzzResultsSection" aria-label="配队方案结果">
+        <div class="zzz-sec-head">
+          <div>
+            <div class="zzz-sec-kicker">ALLOCATION RESULT // SQUAD DOSSIER</div>
+            <h2>配队方案 · 可直接抄作业</h2>
+            <p class="zzz-sec-sub">每支队伍提供强度 / 协同 / 容错三维评分、分步操作轴与同位替补热替换，点击成员可直达攻略档案</p>
+          </div>
+          <div class="zzz-results-actions" id="zzzSummaryActions" hidden>
+            <button type="button" id="zzzShareBtn" class="zzz-btn zzz-btn-ghost zzz-btn-sm">分享角色池</button>
+            <button type="button" id="zzzRegenerateBtn" class="zzz-btn zzz-btn-ghost zzz-btn-sm">重新生成</button>
+            <button type="button" id="zzzCopyBtn" class="zzz-btn zzz-btn-primary zzz-btn-sm">复制完整方案</button>
+          </div>
+        </div>
+
+        <div id="zzzSummary" class="zzz-summary"></div>
+        <div id="zzzResultsNotice" class="zzz-notice" hidden></div>
+        <div id="zzzResults" class="zzz-results-grid" data-count="2"></div>
+        <div id="zzzPullPlan" class="zzz-pull-plan" hidden></div>
+
+        <div id="zzzEmptyState" class="zzz-empty">
+          <div class="zzz-empty-copy">
+            <div class="zzz-sec-kicker">STANDBY // WAITING FOR SIGNAL</div>
+            <h3>还没有配队方案</h3>
+            <p>在上方挑选你拥有的代理人，或者直接留空点击「生成配队方案」查看 3.4 版本答案，也可以一键载入热门体系快速体验。</p>
+            <div class="zzz-empty-actions">
+              <button type="button" class="zzz-btn zzz-btn-primary zzz-btn-sm" data-empty-preset="0">载入「挽昼结使」并生成 ↘</button>
+              <button type="button" class="zzz-btn zzz-btn-ghost zzz-btn-sm" data-empty-preset="1">载入「蕾米异常」</button>
+              <button type="button" class="zzz-btn zzz-btn-ghost zzz-btn-sm" data-jump-tab="rank">看 54 套版本排行</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ TAB 02: 版本排行 ============ -->
+    <div class="zzz-panel hidden" id="zzzTabRank" data-zzz-panel="rank">
+      <div class="zzz-sec-head">
+        <div>
+          <div class="zzz-sec-kicker">META SQUAD RANKING // 54 TEMPLATES</div>
+          <h2>3.4 版本配队排行</h2>
+          <p class="zzz-sec-sub">按强度 48% + 协同 32% + 容错 20% 综合排序，并随你的专武/影画配置实时重算；点击队名可展开操作轴</p>
+        </div>
+        <div class="zzz-rank-tools">
+          <span class="zzz-mono" id="zzzRankMeta" style="font-size:12px;color:var(--text-3)">显示 10 / 54 套</span>
+          <button type="button" class="zzz-btn zzz-btn-ghost zzz-btn-sm" id="zzzRankExpand">展开全部 54 套</button>
+        </div>
+      </div>
+
+      <div id="zzzRankFilters" class="zzz-rank-filters"></div>
+
+      <div class="zzz-card zzz-rank-picker">
+        <div class="zzz-rank-picker-head">
+          <span class="zzz-sec-kicker" style="margin:0">AGENT FOCUS // 按代理人筛选适配队伍</span>
+          <label class="zzz-mini-search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input type="search" id="zzzRankAgentSearch" placeholder="搜索代理人…" autocomplete="off">
+          </label>
+        </div>
+        <div id="zzzRankAgents" class="zzz-rank-agents"></div>
+      </div>
+
+      <div id="zzzRankFocus" class="zzz-rank-focus" hidden></div>
+      <ol class="zzz-rank-list" id="zzzRankList"></ol>
+    </div>
+
+    <!-- ============ TAB 03: 强度档案 ============ -->
+    <div class="zzz-panel hidden" id="zzzTabTier" data-zzz-panel="tier">
+      <div class="zzz-sec-head">
+        <div>
+          <div class="zzz-sec-kicker">META SNAPSHOT // CLASSIFIED TIER REPORT</div>
+          <h2>3.4 环境强度档案</h2>
+          <p class="zzz-sec-sub">综合式舆防卫、危局强袭与配队表现整理；点击任意代理人即可快捷加入/移出角色池</p>
+        </div>
+        <button type="button" class="zzz-btn zzz-btn-primary zzz-btn-sm" id="zzzTierAddTop">＋ 一键加入 T0 全员</button>
+      </div>
+
+      <div class="zzz-card zzz-tier-top-card">
+        <div class="zzz-tier-legend">
+          <span><b>T0</b> 版本答案</span>
+          <span><b>T0.5</b> 强势核心</span>
+          <span><b>T1</b> 稳定可用</span>
+          <span><b>T2</b> 环境对策</span>
+          <span><b>T3</b> 过渡 / 真爱</span>
+          <span><b>T4</b> 开服老将</span>
+        </div>
+        <div id="zzzTierDistribution" class="zzz-tier-dist"></div>
+      </div>
+
+      <div id="zzzTierList" class="zzz-tier-board"></div>
+    </div>
+
+    <!-- ============ TAB 04: 模拟信号搜索 ============ -->
+    <div class="zzz-panel hidden" id="zzzTabGacha" data-zzz-panel="gacha">
+      <div class="zzz-sec-head">
+        <div>
+          <div class="zzz-sec-kicker">SIGNAL SEARCH SIM // RNG TERMINAL</div>
+          <h2>模拟信号搜索</h2>
+          <p class="zzz-sec-sub">自选唯一 S 级代理人，其余角色按 3.4 梯度自动进入 A / B 池；内含官方实录过场演出，不影响配队角色池</p>
+        </div>
+      </div>
+
+      <div class="zzz-gacha-banner">
+        <div class="zzz-gacha-left">
+          <div class="zzz-gacha-select-box">
+            <label for="zzzGachaSelect">UNIQUE S AGENT // 自选唯一 S 级代理人</label>
+            <select id="zzzGachaSelect" aria-label="选择唯一 S 级代理人"></select>
+            <p class="zzz-gacha-pool-note" id="zzzGachaPoolNote"></p>
+          </div>
+
+          <div class="zzz-rate-row">
+            <div class="zzz-rate-box is-s"><small>S-RANK</small><b>5%</b></div>
+            <div class="zzz-rate-box is-a"><small>A-RANK</small><b>25%</b></div>
+            <div class="zzz-rate-box"><small>B-RANK</small><b>70%</b></div>
+            <div class="zzz-rate-box is-pity"><small>S 保底剩余</small><b id="zzzGachaPityCount">40</b></div>
+          </div>
+
+          <div class="zzz-pity-meter">
+            <div class="zzz-pity-line">
+              <span>SIGNAL GUARANTEE</span>
+              <span id="zzzGachaPityRemain">距离 S 保底 40 抽</span>
+            </div>
+            <div class="zzz-pity-track" id="zzzGachaPityTrack">
+              <i class="zzz-pity-fill" id="zzzGachaPityFill"></i>
+            </div>
+          </div>
+
+          <div class="zzz-signal-actions">
+            <button type="button" class="zzz-sig-btn" id="zzzGachaPull1"><span>单抽</span><small>×1</small></button>
+            <button type="button" class="zzz-sig-btn is-ten" id="zzzGachaPull10"><span>十连搜索</span><small>×10</small></button>
+            <button type="button" class="zzz-sig-btn is-demo" id="zzzGachaDemo"><span class="zzz-play-dot"></span><span>S 级演出</span></button>
+          </div>
+
+          <p class="zzz-gacha-hint">提示：若拾音正在播放背景音乐，抽取视频将默认静音以免声音冲突（演出右上角可随时切换有声/静音）；保底计数与抽取记录会自动保存。</p>
+        </div>
+
+        <aside class="zzz-gacha-cabinet" id="zzzGachaFeatured">
+          <span class="zzz-cab-code">UNIQUE S // FEATURED SIGNAL</span>
+          <span class="zzz-cab-s" aria-hidden="true">S</span>
+          <img id="zzzGachaFeaturedImg" src="zzz/assets/fullart/sunbringer.webp" alt="挽昼立绘" loading="lazy">
+          <div class="zzz-cab-meta">
+            <span class="zzz-cab-rank">S</span>
+            <div>
+              <b id="zzzGachaFeaturedName">挽昼</b>
+              <small id="zzzGachaFeaturedTitle">虚狩 · 源构真临 · 三位一体锋御</small>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="zzz-card zzz-history-card">
+        <div class="zzz-history-head">
+          <div>
+            <div class="zzz-sec-kicker" style="margin-bottom:2px">SIGNAL LOG // RECENT 24 PULLS</div>
+            <h3>最近抽取记录（点击角色查看档案）</h3>
+          </div>
+          <div class="zzz-field-tools">
+            <span class="zzz-mono" id="zzzGachaTotal" style="font-size:12px;color:var(--text-2)">累计 0 抽</span>
+            <button type="button" class="zzz-link-btn danger" id="zzzGachaHistoryClear">清空记录</button>
+          </div>
+        </div>
+        <div id="zzzGachaHistoryList" class="zzz-history-reel"></div>
+      </div>
+    </div>
+
+    <!-- ============ TAB 05: 版本情报 ============ -->
+    <div class="zzz-panel hidden" id="zzzTabIntel" data-zzz-panel="intel">
+      <div class="zzz-sec-head">
+        <div>
+          <div class="zzz-sec-kicker">FIELD INTEL // SEASON 3.4 MANUAL</div>
+          <h2>3.4 版本情报与使用手册</h2>
+          <p class="zzz-sec-sub">快速掌握四大主流体系，点右侧按钮可直接载入对应阵容并生成方案</p>
+        </div>
+      </div>
+
+      <div class="zzz-intel-grid">
+        <article class="zzz-intel-card">
+          <div class="zzz-sec-kicker" style="margin:0">ENVIRONMENT // 3.4 四大主流体系</div>
+          <h3>热门环境答案</h3>
+          <div class="zzz-archetypes">
+            <div class="zzz-arch-item">
+              <div class="zzz-arch-stack">
+                <img src="zzz/assets/avatars/sunbringer.webp" alt="挽昼" loading="lazy">
+                <img src="zzz/assets/avatars/nome.webp" alt="诺姆" loading="lazy">
+                <img src="zzz/assets/avatars/robin.webp" alt="知更鸟" loading="lazy">
+              </div>
+              <div class="zzz-arch-copy">
+                <b>燎源锋御体系（3.4 新）</b>
+                <p>挽昼 + 诺姆 + 知更鸟。知更鸟提供和鸣护盾与防御/锐暴增益，挽昼双强化技接双终结技引爆烬灭。</p>
+              </div>
+              <button type="button" class="zzz-btn zzz-btn-ghost zzz-btn-sm" data-intel-preset="0">载入↘</button>
+            </div>
+            <div class="zzz-arch-item">
+              <div class="zzz-arch-stack">
+                <img src="zzz/assets/avatars/remielle.webp" alt="蕾米埃尔" loading="lazy">
+                <img src="zzz/assets/avatars/pheonie.webp" alt="菲欧妮" loading="lazy">
+                <img src="zzz/assets/avatars/verina.webp" alt="维琳娜" loading="lazy">
+              </div>
+              <div class="zzz-arch-copy">
+                <b>异常暴击体系</b>
+                <p>蕾米埃尔 + 菲欧妮 + 维琳娜。菲欧妮让耀变、乱流也能暴击，三异常版本常青答案。</p>
+              </div>
+              <button type="button" class="zzz-btn zzz-btn-ghost zzz-btn-sm" data-intel-preset="1">载入↘</button>
+            </div>
+            <div class="zzz-arch-item">
+              <div class="zzz-arch-stack">
+                <img src="zzz/assets/avatars/ye.webp" alt="叶瞬光" loading="lazy">
+                <img src="zzz/assets/avatars/sunna.webp" alt="千夏" loading="lazy">
+                <img src="zzz/assets/avatars/ryuuon.webp" alt="琉音" loading="lazy">
+              </div>
+              <div class="zzz-arch-copy">
+                <b>凛刃直伤体系</b>
+                <p>叶瞬光 + 千夏 + 琉音 / 照。千夏提供核心增益，琉音把连携升格为终结技。</p>
+              </div>
+              <button type="button" class="zzz-btn zzz-btn-ghost zzz-btn-sm" data-intel-preset="2">载入↘</button>
+            </div>
+            <div class="zzz-arch-item">
+              <div class="zzz-arch-stack">
+                <img src="zzz/assets/avatars/clara.webp" alt="克拉蕾" loading="lazy">
+                <img src="zzz/assets/avatars/roxie.webp" alt="洛克茜" loading="lazy">
+                <img src="zzz/assets/avatars/robin.webp" alt="知更鸟" loading="lazy">
+              </div>
+              <div class="zzz-arch-copy">
+                <b>锋御防线升级</b>
+                <p>克拉蕾 + 洛克茜 + 知更鸟。知更鸟的防御与锐能补给让克拉蕾生存与锐暴上限同步起飞。</p>
+              </div>
+              <button type="button" class="zzz-btn zzz-btn-ghost zzz-btn-sm" data-intel-preset="3">载入↘</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="zzz-intel-card">
+          <div class="zzz-sec-kicker" style="margin:0">MANUAL // HOW TO USE</div>
+          <h3>六点实用技巧</h3>
+          <div class="zzz-manual-grid">
+            <div class="zzz-manual-item"><span>01</span><b>多队分配</b><p>同一代理人不会重复出场，适合式舆防卫 2 队、危局强袭 3 队同时布阵。</p></div>
+            <div class="zzz-manual-item"><span>02</span><b>方案对比</b><p>始终围绕第一位核心展开对比，允许队友复用，便于横向挑辅助。</p></div>
+            <div class="zzz-manual-item"><span>03</span><b>替补热替换</b><p>队伍底部替补可直接点击替换，所有三维评分实时重算。</p></div>
+            <div class="zzz-manual-item"><span>04</span><b>养成加权</b><p>在「养成调校」录入专武星级与影画，配队优先级与排行自动刷新。</p></div>
+            <div class="zzz-manual-item"><span>05</span><b>音擎与档案</b><p>点击任何角色头像「档案↗」或队内姓名，查看机制拆解与音擎推荐。</p></div>
+            <div class="zzz-manual-item"><span>06</span><b>音乐并行</b><p>配队、查攻略、模拟抽卡全程不打断拾音播放，数据与曲库独立落盘。</p></div>
+          </div>
+        </article>
+
+        <div class="zzz-intel-foot-row">
+          <article class="zzz-intel-card">
+            <div class="zzz-sec-kicker" style="margin:0">DATABASE // LIVE INDEX</div>
+            <h3>终端数据规模</h3>
+            <div class="zzz-db-nums">
+              <div class="zzz-db-num"><b>64</b><span>代理人</span></div>
+              <div class="zzz-db-num"><b>54</b><span>配队模板</span></div>
+              <div class="zzz-db-num"><b>79</b><span>音擎图鉴</span></div>
+              <div class="zzz-db-num"><b>11</b><span>伤害属性</span></div>
+            </div>
+            <p style="font-size:12px;color:var(--text-3)">数据基于 3.4 官方图鉴与社区环境整理，仅供配队规划参考，具体数值以游戏官方为准。</p>
+          </article>
+
+          <article class="zzz-intel-card zzz-quote-box">
+            <div class="zzz-sec-kicker" style="margin:0">EDITOR'S NOTE // 03.4</div>
+            <blockquote>强度榜决定效率，<br><em>XP 决定你玩多久。</em></blockquote>
+            <p>配队终端负责把协同与数据清晰呈现，最终登场的永远是你最喜欢的那位代理人。</p>
+            <div>
+              <button type="button" class="zzz-btn zzz-btn-primary zzz-btn-sm" data-intel-tab="tier">打开 3.4 强度档案 ↗</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= ZZZ 代理人攻略档案弹窗 ================= -->
+<div class="zzz-modal-mask hidden" id="zzzGuideModal" role="dialog" aria-modal="true" aria-labelledby="zzzGuideTitle">
+  <div class="zzz-guide-panel" id="zzzGuidePanel">
+    <button type="button" class="zzz-guide-close" id="zzzGuideClose" title="关闭 (Esc)">×</button>
+    <div class="zzz-guide-art">
+      <span class="zzz-guide-watermark" id="zzzGuideWatermark" aria-hidden="true"></span>
+      <span class="zzz-guide-file">AGENT DOSSIER // 3.4</span>
+      <img id="zzzGuideArtImg" class="zzz-guide-art-img" alt="" decoding="async">
+      <div class="zzz-guide-art-fade" aria-hidden="true"></div>
+      <div class="zzz-guide-art-meta">
+        <span class="zzz-guide-art-kicker" id="zzzGuideArtKicker"></span>
+        <h2 id="zzzGuideTitle"></h2>
+        <p class="zzz-guide-art-title" id="zzzGuideArtTitle"></p>
+        <div class="zzz-guide-art-tags" id="zzzGuideArtTags"></div>
+      </div>
+    </div>
+    <div class="zzz-guide-body">
+      <div class="zzz-guide-scroll" id="zzzGuideScroll">
+        <header class="zzz-guide-head">
+          <div>
+            <div class="zzz-sec-kicker" style="margin:0">FIELD NOTES // AGENT GUIDE</div>
+            <h3>作战攻略与音擎推荐</h3>
+          </div>
+          <div class="zzz-guide-nav">
+            <button type="button" id="zzzGuidePrev" title="上一名代理人 (←)">←</button>
+            <button type="button" id="zzzGuideNext" title="下一名代理人 (→)">→</button>
+          </div>
+        </header>
+        <div id="zzzGuideContent" style="display:flex;flex-direction:column;gap:15px"></div>
+      </div>
+      <footer class="zzz-guide-footer">
+        <button type="button" class="zzz-btn zzz-btn-primary zzz-btn-sm" id="zzzGuideSelect">加入角色池</button>
+        <p>← / → 键快速切换代理人 · Esc 关闭</p>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ZZZ 模拟信号搜索影院弹窗 ================= -->
+<div class="zzz-gacha-mask hidden" id="zzzGachaModal" role="dialog" aria-modal="true" aria-label="信号搜索演出">
+  <div class="zzz-gacha-screen" id="zzzGachaScreen">
+    <canvas id="zzzGachaNoise" class="zzz-gacha-noise" aria-hidden="true"></canvas>
+    <video id="zzzGachaFilm" class="zzz-gacha-film" playsinline preload="none" disablepictureinpicture>
+      <source src="zzz/assets/video/signal-search.mp4" type="video/mp4">
+    </video>
+    <div class="zzz-gacha-scanlines" aria-hidden="true"></div>
+
+    <header class="zzz-gacha-hud">
+      <span class="pill">SIGNAL SEARCH // SIMULATION</span>
+      <span class="pill" id="zzzGachaHudPity">S PITY 40</span>
+    </header>
+    <div class="zzz-gacha-top-right">
+      <button type="button" class="zzz-gacha-ctrl-btn" id="zzzGachaMuteBtn">🔊 演出有声</button>
+      <button type="button" class="zzz-gacha-ctrl-btn" id="zzzGachaSkip">跳过 / SKIP</button>
+      <button type="button" class="zzz-gacha-ctrl-btn close" id="zzzGachaClose" title="关闭 (Esc)">×</button>
+    </div>
+
+    <section class="zzz-gacha-search" id="zzzGachaSearch">
+      <div class="zzz-gacha-search-top"><span>FREQ</span><b id="zzzGachaFreq">00.00</b><span>CH. 03</span></div>
+      <div class="zzz-gacha-ring">
+        <span class="zzz-gacha-orbit"></span>
+        <span class="zzz-gacha-orbit o2"></span>
+        <div class="zzz-gacha-core"><small>SIGNAL</small><b>SEARCH</b><i>频段锁定中</i></div>
+      </div>
+      <p class="zzz-gacha-status" id="zzzGachaStatus">正在搜索信号...</p>
+    </section>
+
+    <div class="zzz-gacha-flash" id="zzzGachaFlash" aria-hidden="true"></div>
+
+    <section class="zzz-gacha-reveal" id="zzzGachaReveal" hidden>
+      <div class="zzz-gacha-reveal-bg" aria-hidden="true"></div>
+      <div class="zzz-gacha-contacted" aria-hidden="true">
+        <span class="en">AGENT CONTACTED</span>
+        <span class="cn">代理人已就位</span>
+      </div>
+      <span class="zzz-gacha-big-rank" id="zzzGachaRank">S</span>
+      <img id="zzzGachaRevealImg" class="zzz-gacha-reveal-img" alt="">
+      <div class="zzz-gacha-reveal-meta">
+        <p class="zzz-gacha-reveal-kicker" id="zzzGachaRevealKicker">SIGNAL FOUND // S-RANK</p>
+        <h2 id="zzzGachaStageTitle"></h2>
+        <p class="zzz-gacha-reveal-title" id="zzzGachaRevealTitle"></p>
+        <div class="zzz-gacha-reveal-tags" id="zzzGachaRevealTags"></div>
+        <div class="zzz-gacha-stars" id="zzzGachaStars"></div>
+      </div>
+      <div class="zzz-gacha-actions" id="zzzGachaActions" hidden></div>
+    </section>
+
+    <section class="zzz-gacha-results" id="zzzGachaResults" hidden>
+      <header class="zzz-gacha-res-head">
+        <div>
+          <div class="zzz-sec-kicker" style="color:#d8ff3e">SIGNAL RESULTS</div>
+          <h2>信号搜索结果</h2>
+        </div>
+        <span class="zzz-mono" id="zzzGachaResultCount" style="color:rgba(255,255,255,.7)">10 RESULTS</span>
+      </header>
+      <div class="zzz-gacha-res-grid" id="zzzGachaResultGrid"></div>
+      <div class="zzz-gacha-res-actions" id="zzzGachaResultActions"></div>
+    </section>
+
+    <footer class="zzz-gacha-foot-hud">
+      <span>HOLLOW NETWORK // NON-COMMERCIAL SIMULATION</span>
+      <span id="zzzGachaFootPity">距离 S 保底 40 抽</span>
+    </footer>
+  </div>
+</div>
+
+<!-- ================= ZZZ 手动复制兜底弹窗 ================= -->
+<div class="zzz-modal-mask hidden" id="zzzCopyModal" role="dialog" aria-modal="true" aria-label="手动复制方案">
+  <div class="zzz-copy-panel">
+    <div class="zzz-copy-head">
+      <h3>手动复制方案</h3>
+      <button type="button" class="zzz-link-btn" id="zzzCopyClose" style="font-size:18px">×</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-2)">文本已自动选中，按 Ctrl + C 即可复制。</p>
+    <textarea id="zzzCopyText" readonly spellcheck="false"></textarea>
+    <div style="display:flex;justify-content:flex-end">
+      <button type="button" class="zzz-btn zzz-btn-primary zzz-btn-sm" id="zzzCopyDone">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 播放队列抽屉 ================= -->
+<aside class="drawer" id="queueDrawer">
+  <div class="drawer-head">
+    <h3>播放队列</h3>
+    <div class="drawer-actions">
+      <button class="text-btn" id="queueClear">清空</button>
+      <button class="icon-btn" id="queueClose" title="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="drawer-body" id="queueBody"></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<!-- ================= 通用弹窗(建库/改名/确认) ================= -->
+<div class="modal-mask hidden" id="modalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">新建歌库</h3>
+    <p class="modal-desc hidden" id="modalDesc"></p>
+    <input class="modal-input hidden" id="modalInput" type="text" maxlength="30" placeholder="给歌库起个名字">
+    <div class="modal-btns">
+      <button class="btn btn-ghost btn-sm" id="modalCancel">取消</button>
+      <button class="btn btn-primary btn-sm" id="modalOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 自定义封面 弹层 ================= -->
+<div class="modal-mask hidden" id="coverMask">
+  <div class="modal cover-modal" role="dialog" aria-modal="true" aria-labelledby="coverTitle">
+    <h3 id="coverTitle">设置封面</h3>
+    <p class="modal-desc" id="coverDesc">选一张图片作为封面，会自动裁成正方形。</p>
+    <div class="cover-preview" id="coverPreview"><div class="cover-preview-ph">♪</div></div>
+    <input type="file" id="coverFile" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp" hidden>
+    <p class="cover-msg hidden" id="coverMsg"></p>
+    <div class="modal-btns cover-btns">
+      <button class="btn btn-ghost btn-sm" id="coverReset">恢复默认</button>
+      <button class="btn btn-ghost btn-sm" id="coverCancel">取消</button>
+      <button class="btn btn-primary btn-sm" id="coverSave" disabled>保存封面</button>
+    </div>
+    <button class="cover-pick" id="coverPick">＋ 选择图片</button>
+  </div>
+</div>
+
+<!-- ================= 加入歌库 弹层 ================= -->
+<div class="lib-pop hidden" id="libPop"></div>
+
+<!-- ================= 底部播放器 ================= -->
+<div class="player" id="player">
+  <div class="player-progress">
+    <div class="pp-track" id="ppTrack"><div class="pp-buffer" id="ppBuffer"></div><div class="pp-fill" id="ppFill"><span class="pp-knob"></span></div></div>
+  </div>
+  <div class="player-inner">
+    <div class="now-playing" id="nowPlaying" data-open-now title="打开正在播放界面">
+      <div class="np-cover" id="npCover" data-open-now title="打开正在播放界面"><div class="np-disc"></div></div>
+      <div class="np-text">
+        <strong id="npTitle">未在播放</strong>
+        <span id="npArtist">从列表里挑一首开始吧</span>
+      </div>
+    </div>
+
+    <div class="player-controls">
+      <button class="icon-btn" id="btnShuffle" title="随机播放"><svg viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>
+      <button class="icon-btn" id="btnPrev" title="上一首"><svg viewBox="0 0 24 24" class="fill"><path d="M7 6h2.5v12H7zM19 6v12l-9-6z"/></svg></button>
+      <button class="play-btn" id="btnPlay" title="播放/暂停 (空格)">
+        <svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+        <svg viewBox="0 0 24 24" id="pauseIcon" class="hidden"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="icon-btn" id="btnNext" title="下一首"><svg viewBox="0 0 24 24" class="fill"><path d="M14.5 6H17v12h-2.5zM5 6l9 6-9 6z"/></svg></button>
+      <button class="icon-btn" id="btnRepeat" data-repeat="0" title="循环模式：已关闭（顺序播放）"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg><span class="rep-one" aria-hidden="true">1</span></button>
+      <div class="rate-wrap">
+        <button class="rate-btn" id="btnRate" title="播放速度" aria-haspopup="menu" aria-expanded="false">1.0×</button>
+        <div class="rate-menu" id="rateMenu" role="menu" aria-label="播放速度">
+          <div class="rate-menu-tip">播放速度</div>
+          <button role="menuitem" data-rate="0.5">0.5×<em>慢放</em></button>
+          <button role="menuitem" data-rate="0.75">0.75×</button>
+          <button role="menuitem" data-rate="1">1.0×<em>原速</em></button>
+          <button role="menuitem" data-rate="1.25">1.25×</button>
+          <button role="menuitem" data-rate="1.5">1.5×<em>常用</em></button>
+          <button role="menuitem" data-rate="1.75">1.75×</button>
+          <button role="menuitem" data-rate="2">2.0×<em>倍速</em></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="player-right">
+      <span class="time" id="timeNow">00:00</span>
+      <div class="vol-wrap">
+        <button class="icon-btn" id="btnMute" title="静音">
+          <svg viewBox="0 0 24 24" id="volIcon"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>
+        </button>
+        <input type="range" id="volume" min="0" max="100" value="85" title="音量">
+      </div>
+    </div>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+<div class="toast" id="toast"></div>
+
+<script src="songs.data.js"></script>
+<script src="pinyin_map.js"></script>
+<script src="artist_photos.js"></script>
+<script src="zzz/data.js"></script>
+<script src="zzz/zzz.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

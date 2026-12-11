@@ -1,0 +1,27 @@
+# Runtime data & personal library caches
+/data/
+/dist/
+/covers/
+/web/data/
+songs.json
+songs.data.js
+_features_cache.json
+artist_cover.json
+artist_photos.js
+/web/artist_photos.js
+
+# Build artifacts & Python cache
+/_build/
+/__pycache__/
+*.py[cod]
+*.spec
+*.exe
+
+# Historical local preview / debug screenshots
+/*.png
+
+# Logs, backups & OS metadata
+*.log
+*.bak
+.DS_Store
+Thumbs.db
